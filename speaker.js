@@ -3,7 +3,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("form"), success = $("success"), submit = $("submit"), errorEl = $("error");
-  var fields = ["spName", "spOrg", "spCity", "spPhone", "spLink", "who"];
+  var fields = ["spName", "spOrg", "spCity", "spPhone", "spLink", "spWhy", "who"];
+  var why = $("spWhy");
 
   if (!IBC.API_URL) {
     $("notice").textContent = "Preview mode: suggestions are not saved yet.";
@@ -11,12 +12,19 @@
   }
 
   function val(id) { return $(id).value.trim(); }
-  function updateButton() { submit.disabled = !val("spName"); }
+  function updateButton() { submit.disabled = !val("spName") || !val("who"); }
   $("spName").addEventListener("input", updateButton);
+  $("who").addEventListener("input", updateButton);
+
+  function grow() {
+    why.style.height = "auto";
+    why.style.height = Math.max(120, why.scrollHeight) + "px";
+  }
+  why.addEventListener("input", grow);
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!val("spName")) return;
+    if (!val("spName") || !val("who")) return;
     var speaker = val("spName"), name = val("who");
 
     submit.disabled = true;
@@ -30,12 +38,13 @@
       city: val("spCity"),
       phone: val("spPhone"),
       link: val("spLink"),
+      why: val("spWhy"),
       name: name
     })
       .then(function () {
         form.hidden = true;
         success.hidden = false;
-        $("thanks").textContent = name ? "Thank you, " + name + "!" : "Thank you!";
+        $("thanks").textContent = "Thank you, " + name + "!";
         $("successMsg").textContent = "We've passed " + speaker + " on to the service committee.";
         IBC.celebrate(success);
         $("another").focus({ preventScroll: true });
@@ -55,6 +64,7 @@
     form.hidden = false;
     submit.innerHTML = "Submit speaker";
     updateButton();
+    grow();
     $("spName").focus();
   });
 

@@ -15,7 +15,7 @@
 var SUGGESTIONS_TAB = "Suggestions";
 var SPEAKERS_TAB = "Speakers";
 var SPEAKER_SUGGESTIONS_TAB = "Speaker Suggestions";
-var SPEAKER_SUGGESTIONS_HEADERS = ["Timestamp", "Speaker name", "Organisation", "City / country", "Contact number", "Profile link", "Suggested by"];
+var SPEAKER_SUGGESTIONS_HEADERS = ["Timestamp", "Speaker name", "Organisation", "City / country", "Contact number", "Profile link", "Why a good speaker", "Suggested by"];
 var TIME_ZONE = "Asia/Singapore";
 // The "IBC Topic Suggestions" Google Sheet (from its URL: /spreadsheets/d/<ID>/edit)
 var SHEET_ID = "11ftpETaiRuZrl9TFALkqPIxsSfj4SM02wuxGbXGNQnQ";
@@ -50,10 +50,10 @@ function doPost(e) {
     var clean = function (key) { return plainText(String(data[key] || "").trim()); };
 
     if (data.type === "speaker") {
-      // Speaker Suggestions tab: Timestamp | Speaker name | Organisation | City / country | Contact number | Profile link | Suggested by
-      if (!clean("speaker")) return json({ ok: false, error: "Missing speaker name" });
+      // Speaker Suggestions tab: Timestamp | Speaker name | Organisation | City / country | Contact number | Profile link | Why a good speaker | Suggested by
+      if (!clean("speaker") || !clean("name")) return json({ ok: false, error: "Missing speaker name or your name" });
       speakerSuggestionsTab().appendRow([
-        now, clean("speaker"), clean("organisation"), clean("city"), clean("phone"), clean("link"), clean("name")
+        now, clean("speaker"), clean("organisation"), clean("city"), clean("phone"), clean("link"), clean("why"), clean("name")
       ]);
       return json({ ok: true });
     }

@@ -101,6 +101,8 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 
 /* speaker page */
 .back{position:relative;display:inline-block;margin-bottom:14px;color:var(--brown);font-weight:700;font-size:14px;text-decoration:none}
 .back:hover{text-decoration:underline;text-underline-offset:3px}
+.req{color:#a3341f;font-weight:700}
+.req-note{margin:-4px 0 0;font-size:13px;color:var(--ink-soft)}
 form.plain{border-top:0;margin-top:0;padding-top:22px}
 a.ghost{text-align:center}
 

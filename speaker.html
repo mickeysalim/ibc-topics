@@ -35,29 +35,34 @@
 
   <form id="form" class="plain" novalidate>
     <div>
-      <label for="spName">Speaker name</label>
-      <input type="text" id="spName" placeholder="e.g. Bhante Santacitto" autocomplete="off">
+      <label for="spName">Speaker name <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="spName" required aria-required="true" placeholder="e.g. Bhante Santacitto" autocomplete="off">
     </div>
     <div>
-      <label for="spOrg">Organisation <small>(optional)</small></label>
+      <label for="spOrg">Organisation</label>
       <input type="text" id="spOrg" placeholder="Temple, vihara or Buddhist group" autocomplete="off">
     </div>
     <div>
-      <label for="spCity">City / country <small>(optional)</small></label>
+      <label for="spCity">City / country</label>
       <input type="text" id="spCity" placeholder="e.g. Jakarta, Indonesia" autocomplete="off">
     </div>
     <div>
-      <label for="spPhone">Contact number <small>(optional)</small></label>
+      <label for="spPhone">Contact number</label>
       <input type="tel" id="spPhone" placeholder="e.g. +65 9123 4567" autocomplete="off">
     </div>
     <div>
-      <label for="spLink">Profile link <small>(optional)</small></label>
+      <label for="spLink">Profile link</label>
       <input type="text" id="spLink" inputmode="url" placeholder="Instagram, website or their organisation's page" autocomplete="off">
     </div>
     <div>
-      <label for="who">Your name <small>(optional)</small></label>
-      <input type="text" id="who" placeholder="Leave blank to stay anonymous" autocomplete="name">
+      <label for="spWhy">Why do you think they'd be a good speaker?</label>
+      <textarea id="spWhy" placeholder="e.g. Their talks on mindfulness are easy to follow and very practical"></textarea>
     </div>
+    <div>
+      <label for="who">Your name <span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="who" required aria-required="true" placeholder="So we can follow up with you" autocomplete="name">
+    </div>
+    <p class="req-note"><span class="req">*</span> Required</p>
     <button class="submit" id="submit" type="submit" disabled>Submit speaker</button>
     <p class="error" id="error" role="alert" hidden></p>
   </form>
