@@ -8,11 +8,14 @@
  * Copy the web app URL (ends in /exec) into config.js as API_URL.
  *
  * GET  -> list of speakers from the "Speakers" tab
- * POST -> adds one row to the "Suggestions" tab
+ * POST -> adds one row to the "Suggestions" tab (topic ideas)
+ *         or to the "Speaker Suggestions" tab (new speakers; created on first use)
  */
 
 var SUGGESTIONS_TAB = "Suggestions";
 var SPEAKERS_TAB = "Speakers";
+var SPEAKER_SUGGESTIONS_TAB = "Speaker Suggestions";
+var SPEAKER_SUGGESTIONS_HEADERS = ["Timestamp", "Speaker name", "Organisation", "City / country", "Contact number", "Profile link", "Suggested by"];
 var TIME_ZONE = "Asia/Singapore";
 // The "IBC Topic Suggestions" Google Sheet (from its URL: /spreadsheets/d/<ID>/edit)
 var SHEET_ID = "11ftpETaiRuZrl9TFALkqPIxsSfj4SM02wuxGbXGNQnQ";
@@ -38,24 +41,26 @@ function doGet() {
   return json({ ok: true, speakers: speakers });
 }
 
-// Suggestions tab columns: Timestamp | Speaker | Topic suggestion(s) | Name
 function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     var data = JSON.parse(e.postData.contents);
-    var speaker = String(data.speaker || "").trim();
-    var topic = String(data.topic || "").trim();
-    var name = String(data.name || "").trim();
-    if (!speaker || !topic) return json({ ok: false, error: "Missing speaker or topic" });
+    var now = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd HH:mm");
+    var clean = function (key) { return plainText(String(data[key] || "").trim()); };
 
-    var sheet = book().getSheetByName(SUGGESTIONS_TAB);
-    sheet.appendRow([
-      Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd HH:mm"),
-      plainText(speaker),
-      plainText(topic),
-      plainText(name)
-    ]);
+    if (data.type === "speaker") {
+      // Speaker Suggestions tab: Timestamp | Speaker name | Organisation | City / country | Contact number | Profile link | Suggested by
+      if (!clean("speaker")) return json({ ok: false, error: "Missing speaker name" });
+      speakerSuggestionsTab().appendRow([
+        now, clean("speaker"), clean("organisation"), clean("city"), clean("phone"), clean("link"), clean("name")
+      ]);
+      return json({ ok: true });
+    }
+
+    // Suggestions tab: Timestamp | Speaker | Topic suggestion(s) | Name
+    if (!clean("speaker") || !clean("topic")) return json({ ok: false, error: "Missing speaker or topic" });
+    book().getSheetByName(SUGGESTIONS_TAB).appendRow([now, clean("speaker"), clean("topic"), clean("name")]);
     return json({ ok: true });
   } catch (err) {
     return json({ ok: false, error: String(err) });
@@ -64,7 +69,21 @@ function doPost(e) {
   }
 }
 
-// Stops text like "=..." or "- ..." from being read as a formula.
+// Finds the Speaker Suggestions tab, or creates it with headers the first time.
+function speakerSuggestionsTab() {
+  var ss = book();
+  var sheet = ss.getSheetByName(SPEAKER_SUGGESTIONS_TAB);
+  if (!sheet) {
+    sheet = ss.insertSheet(SPEAKER_SUGGESTIONS_TAB);
+    sheet.appendRow(SPEAKER_SUGGESTIONS_HEADERS);
+    sheet.getRange(1, 1, 1, SPEAKER_SUGGESTIONS_HEADERS.length)
+      .setFontWeight("bold").setFontColor("#4b2e2b").setBackground("#f0dba3");
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+// Stops text like "=...", "- ..." or "+65 ..." from being read as a formula.
 function plainText(s) {
   return /^[=+\-@]/.test(s) ? "'" + s : s;
 }

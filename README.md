@@ -4,12 +4,15 @@ A one-page site where Indonesian Buddhist Community Singapore members suggest Dh
 
 ## How it works
 - Members swipe through the speakers, write one or more topic suggestions (no length limit), add their name if they like, and submit.
-- The speaker list comes from the **Speakers** tab of the Google Sheet. Suggestions go to the **Suggestions** tab.
+- A second page, **Suggest a speaker** (`speaker.html`), lets members propose new speakers: name, organisation, city / country, contact number, profile link and their own name. Only the speaker name is required.
+- The speaker list comes from the **Speakers** tab of the Google Sheet. Topic suggestions go to the **Suggestions** tab, and suggested speakers go to the **Speaker Suggestions** tab (the script creates this tab the first time someone suggests a speaker).
 - A small Google Apps Script (`apps-script/Code.gs`) attached to the sheet connects the two.
 
 ## Files
 Plain HTML, CSS and JavaScript with no build step.
-- `index.html`, `styles.css`, `app.js`: the site
+- `index.html`, `app.js`: topic suggestions page
+- `speaker.html`, `speaker.js`: suggest-a-speaker page
+- `common.js`, `styles.css`: shared by both pages
 - `config.js`: the Apps Script URL and a backup speaker list
 - `assets/logo.png`: IBC logo
 - `speakers/`: speaker photos (square, at least 400×400px)

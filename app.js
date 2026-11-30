@@ -149,21 +149,6 @@
     grow();
   }
 
-  function sendSuggestion(payload) {
-    if (!API_URL) {
-      // Preview mode: pretend it worked so the flow can be tested.
-      return new Promise(function (resolve) { setTimeout(resolve, 700); });
-    }
-    return fetch(API_URL, {
-      method: "POST",
-      // text/plain avoids a CORS preflight, which Apps Script doesn't answer.
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (data) { if (!data || !data.ok) throw new Error((data && data.error) || "Not saved"); });
-  }
-
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = topic.value.trim();
@@ -174,7 +159,7 @@
     submit.innerHTML = '<span class="spinner"></span>Sending…';
     errorEl.hidden = true;
 
-    sendSuggestion({ speaker: s.name, topic: text, name: name })
+    IBC.post({ type: "topic", speaker: s.name, topic: text, name: name })
       .then(function () {
         sent[here] = true;
         render();
@@ -184,7 +169,7 @@
         $("successMsg").textContent = "Your suggestion for " + s.name + " has been sent.";
         var last = here === speakers.length - 1;
         $("nextSpeaker").textContent = last ? "Back to the first speaker" : "Suggest for the next speaker →";
-        celebrate();
+        IBC.celebrate(success);
         $("nextSpeaker").focus({ preventScroll: true });
       })
       .catch(function () {
@@ -201,22 +186,6 @@
     render();
     topic.focus({ preventScroll: true });
   });
-
-  function celebrate() {
-    Array.prototype.forEach.call(success.querySelectorAll(".confetti"), function (c) { c.remove(); });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var colors = ["#f5c344", "#ffd700", "#279745", "#e9a6c4", "#8c5926", "#f0bfd5"];
-    for (var i = 0; i < 34; i++) {
-      var c = document.createElement("span");
-      c.className = "confetti";
-      var a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 120;
-      c.style.cssText = "background:" + colors[i % colors.length] +
-        ";--x:" + (Math.cos(a) * d) + "px;--y:" + (Math.sin(a) * d * 0.8 + 30) + "px;--r:" +
-        ((Math.random() * 720 - 360) | 0) + "deg;animation-delay:" + (Math.random() * 80) + "ms";
-      success.appendChild(c);
-      (function (el) { setTimeout(function () { el.remove(); }, 1500); })(c);
-    }
-  }
 
   // ---------- load speakers ----------
   function useSpeakers(list) {
