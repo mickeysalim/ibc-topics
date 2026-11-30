@@ -18,7 +18,6 @@ img{max-width:100%}
   box-shadow:0 24px 60px -30px rgba(75,46,43,.35)}
 
 .app-head{position:relative;padding:22px 22px 18px;background:var(--cream);border-bottom:1px solid var(--line);overflow:hidden}
-.app-head .row{display:flex;align-items:center;gap:12px;position:relative}
 .logo{width:52px;height:52px;flex:none;border-radius:50%;background:#fff}
 .org{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--brown);font-weight:700;line-height:1.4}
 .app-head h1{font-family:var(--display);font-weight:400;font-size:30px;line-height:1.15;margin:14px 0 4px;text-wrap:balance;position:relative}
@@ -88,14 +87,24 @@ textarea:focus,input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 
 @keyframes burst{0%{transform:translate(-50%,-50%) rotate(0) scale(.4);opacity:1}
   100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1);opacity:0}}
 
-/* top navigation */
-.topnav{position:relative;z-index:1;display:flex;gap:4px;padding:4px;margin-bottom:18px;width:max-content;max-width:100%;
-  background:var(--card);border:1px solid var(--line);border-radius:999px}
-.topnav a{padding:8px 14px;border-radius:999px;font-size:13px;font-weight:700;
-  color:var(--ink-soft);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s}
-.topnav a:hover{color:var(--ink);background:var(--cream)}
-.topnav a[aria-current="page"]{background:var(--ink);color:var(--cream)}
-@media (max-width:400px){.topnav a{padding:8px 10px;font-size:12.5px}}
+/* top bar: logo left, navigation right */
+.bar{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.topnav{display:flex;gap:24px;flex:none}
+.topnav a{color:var(--ink-soft);font-weight:700;font-size:14px;text-decoration:none;padding:6px 0;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:color .2s,border-color .2s}
+.topnav a:hover{color:var(--ink)}
+.topnav a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
+.org-mobile{display:none}
+/* below desktop the card is narrow: organisation name moves under the top row */
+@media (max-width:899px){
+  .brand .org{display:none}
+  .org-mobile{display:block;position:relative;margin-top:14px;font-size:11px}
+  .logo{width:44px;height:44px}
+  .topnav{gap:16px}
+  .topnav a{font-size:13px}
+  .app-head h1{margin-top:6px}
+}
 
 /* link to the speaker page */
 .crosslink{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;flex-wrap:wrap;
@@ -128,8 +137,7 @@ a.ghost{text-align:center}
   .app{max-width:1000px}
   .app-head{padding:36px 56px 32px}
   .app-head h1{font-size:44px;margin-top:20px}
-  .topnav{margin-bottom:24px}
-  .topnav a{font-size:14px;padding:9px 18px}
+  .topnav a{font-size:15px}
   .app-head p{font-size:17px;max-width:44ch}
   .lotus{width:220px;right:24px;bottom:-16px}
   .notice{margin:20px 56px 0}
