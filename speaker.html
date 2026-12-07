@@ -34,7 +34,6 @@
     </div>
     <div class="org org-mobile" aria-hidden="true">Indonesian Buddhist Community Singapore</div>
     <h1>Suggest a speaker</h1>
-    <p>Know someone who could share the Dhamma at our Indonesian Service? Tell us about them.</p>
   </header>
 
   <div class="notice" id="notice" hidden></div>
@@ -45,30 +44,37 @@
       <input type="text" id="spName" required aria-required="true" placeholder="e.g. Bhante Santacitto" autocomplete="off">
     </div>
     <div>
-      <label for="spOrg">Organisation</label>
-      <input type="text" id="spOrg" placeholder="Temple, vihara or Buddhist group" autocomplete="off">
+      <label for="spOrg">Organisation<span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="spOrg" required aria-required="true" placeholder="Temple, vihara or Buddhist group" autocomplete="off">
     </div>
     <div>
-      <label for="spCity">City / country</label>
-      <input type="text" id="spCity" placeholder="e.g. Jakarta, Indonesia" autocomplete="off">
+      <label for="spCity">City / country<span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="spCity" required aria-required="true" placeholder="e.g. Jakarta, Indonesia" autocomplete="off">
     </div>
     <div>
-      <label for="spPhone">Contact number</label>
-      <input type="tel" id="spPhone" placeholder="e.g. +65 9123 4567" autocomplete="off">
+      <label for="spPhone">Speaker or admin contact number<span class="req" aria-hidden="true">*</span></label>
+      <input type="tel" id="spPhone" required aria-required="true" aria-describedby="spPhoneHint" placeholder="e.g. +62 812 3456 7890" autocomplete="off">
+      <p class="hint" id="spPhoneHint">The speaker's own number or their admin's if they have one.</p>
     </div>
     <div>
-      <label for="spLink">Profile link</label>
-      <input type="text" id="spLink" inputmode="url" placeholder="Instagram, website or their organisation's page" autocomplete="off">
+      <label for="spLink">Profile link<span class="req" aria-hidden="true">*</span></label>
+      <input type="text" id="spLink" required aria-required="true" inputmode="url" placeholder="Instagram, website or their organisation's page" autocomplete="off">
     </div>
     <div>
-      <label for="spWhy">Why do you think they'd be a good speaker?</label>
-      <textarea id="spWhy" placeholder="e.g. Their talks on mindfulness are easy to follow and very practical"></textarea>
+      <label for="spWhy">Why do you think they'd be a good speaker?<span class="req" aria-hidden="true">*</span></label>
+      <textarea id="spWhy" required aria-required="true" placeholder="e.g. Their talks on mindfulness are easy to follow and very practical"></textarea>
     </div>
+
+    <h2 class="group-title">About you</h2>
     <div>
       <label for="who">Your name<span class="req" aria-hidden="true">*</span></label>
-      <input type="text" id="who" required aria-required="true" placeholder="So we can follow up with you" autocomplete="name">
+      <input type="text" id="who" required aria-required="true" placeholder="Full name" autocomplete="name">
     </div>
-    <p class="req-note"><span class="req">*</span> Required</p>
+    <div>
+      <label for="whoPhone">Your phone number<span class="req" aria-hidden="true">*</span></label>
+      <input type="tel" id="whoPhone" required aria-required="true" placeholder="e.g. +65 9123 4567" autocomplete="tel">
+    </div>
+
     <button class="submit" id="submit" type="submit" disabled>Submit speaker</button>
     <p class="error" id="error" role="alert" hidden></p>
   </form>
@@ -76,7 +82,7 @@
   <div class="success" id="success" hidden>
     <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h3 id="thanks">Thank you!</h3>
-    <p id="successMsg">Your suggestion has been sent.</p>
+    <p>We will review the speaker and reach out if required.</p>
     <div class="actions">
       <button class="submit" id="another" type="button">Suggest another speaker</button>
       <a class="ghost" href="index.html">Back to topic suggestions</a>

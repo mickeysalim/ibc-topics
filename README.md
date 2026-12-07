@@ -4,7 +4,7 @@ A one-page site where Indonesian Buddhist Community Singapore members suggest Dh
 
 ## How it works
 - Members swipe through the speakers, write one or more topic suggestions (no length limit), add their name if they like, and submit.
-- A second page, **Suggest a speaker** (`speaker.html`), lets members propose new speakers: name, organisation, city / country, contact number, profile link, why they'd be a good speaker, and their own name. The speaker name and the member's own name are required, so the committee can follow up.
+- A second page, **Suggest a Speaker** (`speaker.html`), lets members propose new speakers: name, organisation, city / country, the speaker's or their admin's contact number, profile link, and why they'd be a good speaker, plus the member's own name and phone number so the committee can follow up. Every field is required.
 - The speaker list comes from the **Speakers** tab of the Google Sheet. Topic suggestions go to the **Suggestions** tab, and suggested speakers go to the **Speaker Suggestions** tab (the script creates this tab the first time someone suggests a speaker).
 - A small Google Apps Script (`apps-script/Code.gs`) attached to the sheet connects the two.
 

@@ -15,7 +15,7 @@
 var SUGGESTIONS_TAB = "Suggestions";
 var SPEAKERS_TAB = "Speakers";
 var SPEAKER_SUGGESTIONS_TAB = "Speaker Suggestions";
-var SPEAKER_SUGGESTIONS_HEADERS = ["Timestamp", "Speaker name", "Organisation", "City / country", "Contact number", "Profile link", "Why a good speaker", "Suggested by"];
+var SPEAKER_SUGGESTIONS_HEADERS = ["Timestamp", "Speaker name", "Organisation", "City / country", "Speaker / admin contact", "Profile link", "Why a good speaker", "Suggested by", "Suggester phone"];
 var TIME_ZONE = "Asia/Singapore";
 // The "IBC Topic Suggestions" Google Sheet (from its URL: /spreadsheets/d/<ID>/edit)
 var SHEET_ID = "11ftpETaiRuZrl9TFALkqPIxsSfj4SM02wuxGbXGNQnQ";
@@ -50,10 +50,13 @@ function doPost(e) {
     var clean = function (key) { return plainText(String(data[key] || "").trim()); };
 
     if (data.type === "speaker") {
-      // Speaker Suggestions tab: Timestamp | Speaker name | Organisation | City / country | Contact number | Profile link | Why a good speaker | Suggested by
-      if (!clean("speaker") || !clean("name")) return json({ ok: false, error: "Missing speaker name or your name" });
+      // Speaker Suggestions tab: Timestamp | Speaker name | Organisation | City / country | Speaker / admin contact | Profile link | Why a good speaker | Suggested by | Suggester phone
+      var required = ["speaker", "organisation", "city", "phone", "link", "why", "name", "namePhone"];
+      for (var i = 0; i < required.length; i++) {
+        if (!clean(required[i])) return json({ ok: false, error: "Missing " + required[i] });
+      }
       speakerSuggestionsTab().appendRow([
-        now, clean("speaker"), clean("organisation"), clean("city"), clean("phone"), clean("link"), clean("why"), clean("name")
+        now, clean("speaker"), clean("organisation"), clean("city"), clean("phone"), clean("link"), clean("why"), clean("name"), clean("namePhone")
       ]);
       return json({ ok: true });
     }
@@ -69,14 +72,16 @@ function doPost(e) {
   }
 }
 
-// Finds the Speaker Suggestions tab, or creates it with headers the first time.
+// Finds the Speaker Suggestions tab (creating it the first time) and keeps
+// its header row up to date. New columns are only ever added at the end,
+// so rows saved earlier stay lined up.
 function speakerSuggestionsTab() {
   var ss = book();
-  var sheet = ss.getSheetByName(SPEAKER_SUGGESTIONS_TAB);
-  if (!sheet) {
-    sheet = ss.insertSheet(SPEAKER_SUGGESTIONS_TAB);
-    sheet.appendRow(SPEAKER_SUGGESTIONS_HEADERS);
-    sheet.getRange(1, 1, 1, SPEAKER_SUGGESTIONS_HEADERS.length)
+  var sheet = ss.getSheetByName(SPEAKER_SUGGESTIONS_TAB) || ss.insertSheet(SPEAKER_SUGGESTIONS_TAB);
+  var n = SPEAKER_SUGGESTIONS_HEADERS.length;
+  var header = sheet.getRange(1, 1, 1, n);
+  if (header.getValues()[0].join("|") !== SPEAKER_SUGGESTIONS_HEADERS.join("|")) {
+    header.setValues([SPEAKER_SUGGESTIONS_HEADERS])
       .setFontWeight("bold").setFontColor("#4b2e2b").setBackground("#f0dba3");
     sheet.setFrozenRows(1);
   }

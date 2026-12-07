@@ -3,7 +3,8 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("form"), success = $("success"), submit = $("submit"), errorEl = $("error");
-  var fields = ["spName", "spOrg", "spCity", "spPhone", "spLink", "spWhy", "who"];
+  var speakerFields = ["spName", "spOrg", "spCity", "spPhone", "spLink", "spWhy"];
+  var fields = speakerFields.concat(["who", "whoPhone"]);
   var why = $("spWhy");
 
   if (!IBC.API_URL) {
@@ -12,9 +13,9 @@
   }
 
   function val(id) { return $(id).value.trim(); }
-  function updateButton() { submit.disabled = !val("spName") || !val("who"); }
-  $("spName").addEventListener("input", updateButton);
-  $("who").addEventListener("input", updateButton);
+  function allFilled() { return fields.every(function (id) { return val(id); }); }
+  function updateButton() { submit.disabled = !allFilled(); }
+  fields.forEach(function (id) { $(id).addEventListener("input", updateButton); });
 
   function grow() {
     why.style.height = "auto";
@@ -24,7 +25,7 @@
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (!val("spName") || !val("who")) return;
+    if (!allFilled()) return;
     var speaker = val("spName"), name = val("who");
 
     submit.disabled = true;
@@ -39,13 +40,13 @@
       phone: val("spPhone"),
       link: val("spLink"),
       why: val("spWhy"),
-      name: name
+      name: name,
+      namePhone: val("whoPhone")
     })
       .then(function () {
         form.hidden = true;
         success.hidden = false;
         $("thanks").textContent = "Thank you, " + name + "!";
-        $("successMsg").textContent = "We've passed " + speaker + " on to the service committee.";
         IBC.celebrate(success);
         $("another").focus({ preventScroll: true });
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -59,7 +60,7 @@
   });
 
   $("another").addEventListener("click", function () {
-    fields.forEach(function (id) { if (id !== "who") $(id).value = ""; });
+    speakerFields.forEach(function (id) { $(id).value = ""; });
     success.hidden = true;
     form.hidden = false;
     submit.innerHTML = "Submit speaker";
