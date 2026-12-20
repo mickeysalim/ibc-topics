@@ -23,12 +23,19 @@
 
   // Accepts a normal image URL, a path in this site (speakers/x.jpg),
   // or a Google Drive share link (file must be shared "Anyone with the link").
-  function photoUrl(raw) {
+  // With no photo given, looks for speakers/<name>.jpg in this site,
+  // e.g. "Bhante Senajayo" -> speakers/bhante-senajayo.jpg.
+  function photoUrl(raw, name) {
     var s = String(raw || "").trim();
-    if (!s) return "";
+    if (!s) return "speakers/" + slug(name) + ".jpg";
     var m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
     if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w400";
     return s;
+  }
+
+  function slug(name) {
+    return String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
   }
 
   function showNotice(text) {
@@ -54,7 +61,7 @@
       ini.textContent = initials(s.name);
       av.appendChild(ini);
 
-      var src = photoUrl(s.photo);
+      var src = photoUrl(s.photo, s.name);
       if (src) {
         var img = document.createElement("img");
         img.alt = "";
