@@ -39,7 +39,7 @@ Edit the **Speakers** tab in the Google Sheet. Changes show on the site the next
 | Photo URL | `speakers/file-name.jpg` for a photo in this repo, any public image link, or a Google Drive share link (set to "Anyone with the link") |
 | Show on site | `YES` to show, `NO` to hide |
 
-If **Photo URL** is empty, the site looks for `speakers/<name>.jpg`, using the speaker's name in lower case with dashes (Bhante Senajayo → `speakers/bhante-senajayo.jpg`). Speakers with no photo at all show their initials.
+If **Photo URL** is empty, the site uses a photo from `speakers/` whose file name contains every word of the speaker's name ("Metta Wijaya" finds `speakers/metta-surya-wijaya.jpg`). New photos go in `speakers/` and their file name (without `.jpg`) goes in `SPEAKER_PHOTOS` in `config.js`. Speakers with no photo show their initials.
 
 ## Deploy
 On Vercel, import this repo with **no framework preset** and **no build command**. Every push to `main` redeploys.

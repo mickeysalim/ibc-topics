@@ -23,11 +23,16 @@
 
   // Accepts a normal image URL, a path in this site (speakers/x.jpg),
   // or a Google Drive share link (file must be shared "Anyone with the link").
-  // With no photo given, looks for speakers/<name>.jpg in this site,
-  // e.g. "Bhante Senajayo" -> speakers/bhante-senajayo.jpg.
+  // With no photo given, uses a photo from the speakers/ folder (listed in
+  // config.js) whose file name contains every word of the speaker's name,
+  // so "Metta", "Metta Wijaya" and "Metta Surya Wijaya" all find
+  // speakers/metta-surya-wijaya.jpg.
   function photoUrl(raw, name) {
     var s = String(raw || "").trim();
-    if (!s) return "speakers/" + slug(name) + ".jpg";
+    if (!s) {
+      var file = matchPhoto(name);
+      return file ? "speakers/" + file + ".jpg" : "";
+    }
     var m = s.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]+)/);
     if (m) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w400";
     return s;
@@ -36,6 +41,19 @@
   function slug(name) {
     return String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  function matchPhoto(name) {
+    var want = slug(name);
+    var photos = CONFIG.SPEAKER_PHOTOS || [];
+    if (!want) return "";
+    if (photos.indexOf(want) !== -1) return want;
+    var words = want.split("-");
+    var hits = photos.filter(function (p) {
+      var have = p.split("-");
+      return words.every(function (w) { return have.indexOf(w) !== -1; });
+    });
+    return hits.length === 1 ? hits[0] : "";
   }
 
   function showNotice(text) {
