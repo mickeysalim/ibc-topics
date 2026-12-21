@@ -46,3 +46,7 @@ On Vercel, import this repo with **no framework preset** and **no build command*
 
 ## Run locally
 Open `index.html` in a browser, or run `npx http-server . -p 8080`. With `API_URL` empty, the site runs in preview mode and doesn't save anything.
+
+## Speaker links
+
+Each speaker has their own link: the site address followed by their name with no spaces, e.g. `/ayyasantini`. The page opens on that speaker. Capitals don't matter, and part of a name works if it fits only one speaker (`/metta`). The address bar changes as people move through the carousel, so a speaker's link can be copied straight from the browser. `vercel.json` sends these addresses to `index.html`.

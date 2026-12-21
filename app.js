@@ -131,6 +131,35 @@
     idx = i;
     showForm();
     render();
+    setLink();
+  }
+
+  // ---------- speaker links ----------
+  // Each speaker has a link made of their name without spaces,
+  // e.g. ibc-topics.vercel.app/ayyasantini opens on Ayya Santini.
+  // Part of a name works too if it fits only one speaker (/santini).
+  function linkKey(name) { return slug(name).replace(/-/g, ""); }
+
+  function wantedKey() {
+    var path = decodeURIComponent(location.pathname).split("/").pop().replace(/\.html$/, "");
+    if (path === "index") path = "";
+    return linkKey(path || location.hash.slice(1));
+  }
+
+  function findSpeaker(key) {
+    if (!key) return -1;
+    var keys = speakers.map(function (s) { return linkKey(s.name); });
+    var exact = keys.indexOf(key);
+    if (exact !== -1) return exact;
+    var hits = [];
+    keys.forEach(function (k, i) { if (k.indexOf(key) !== -1) hits.push(i); });
+    return hits.length === 1 ? hits[0] : -1;
+  }
+
+  // Keeps the address bar on the speaker shown, so it can be copied and shared.
+  function setLink() {
+    if (!/^https?:$/.test(location.protocol) || !history.replaceState) return;
+    try { history.replaceState(null, "", "/" + linkKey(speakers[idx].name)); } catch (e) {}
   }
 
   $("prev").addEventListener("click", function () { go(idx - 1); });
@@ -220,7 +249,9 @@
       $("counter").textContent = "";
       return;
     }
-    idx = 0;
+    var start = findSpeaker(wantedKey());
+    idx = start === -1 ? 0 : start;
+    if (start !== -1) setLink();
     build();
     render();
     requestAnimationFrame(render);
